@@ -124,6 +124,40 @@ details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;f
 details summary::-webkit-details-marker{display:none}
 details summary::after{content:"＋";margin-inline-start:auto;color:var(--mute)}
 details[open] summary::after{content:"－"}
+.calh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.calh b{font-size:21px;font-variant-numeric:tabular-nums}
+.calh .ib{min-width:52px;min-height:48px;font-size:24px}
+.cal{background:var(--card);border-radius:18px;padding:10px 6px 8px;touch-action:pan-y}
+.wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk span{text-align:center;font-size:13px;font-weight:700;color:var(--mute);padding:0 0 6px}
+.wk span:first-child{color:var(--warn)}
+.cd{aspect-ratio:1/1.2;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 0;border:2px solid transparent;overflow:hidden}
+.cd b{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25;min-width:1.7em;border-radius:999px}
+.cd i{font-style:normal;font-size:15px;line-height:1.3;letter-spacing:-3px;white-space:nowrap}
+.cd.dn{background:color-mix(in srgb,var(--c) 26%,var(--bg));border-color:var(--c)}
+.cd.rsd{border:2px dashed var(--line)}
+.cd.rsd i{opacity:.7}
+.cd.td b{background:var(--ink);color:var(--bg)}
+.cd.sel{box-shadow:0 0 0 3px var(--ink)}
+.cd:disabled{opacity:.3}
+.msum{margin:12px 2px 8px;font-size:16px;color:var(--mute)}
+.msum b{color:var(--ink)}
+.lnk{font-weight:700;color:var(--ink);text-decoration:underline;min-height:32px}
+.sumc{display:flex;flex-wrap:wrap;gap:6px}
+.sc{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card);border:2px solid color-mix(in srgb,var(--c) 40%,var(--line));font-weight:700;font-size:15px}
+.dayp{margin-top:14px;background:var(--card);border-radius:18px;padding:14px;display:grid;gap:10px}
+.daph{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:18px}
+.yg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;touch-action:pan-y}
+.ym{background:var(--card);border-radius:14px;padding:8px;display:grid;gap:6px;text-align:start}
+.ym:disabled{opacity:.4}
+.ymh{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}
+.ymh span{color:var(--ok);font-weight:800;font-size:14px}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.mg i{aspect-ratio:1;border-radius:3px;background:var(--card2)}
+.mg i.x{background:transparent}
+.mg i.dn{background:var(--c)}
+.mg i.rsd{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mute)}
+.mg i.td{outline:2px solid var(--ink)}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -286,23 +320,67 @@ function renderToday(){
 // ---------- 기록 ----------
 function noteText(d){const n=S.notes[d];if(!n)return '';const p=Object.entries(n.ex||{}).filter(([k,v])=>v&&v.trim()).map(([k,v])=>k+' '+v);if(n.memo&&n.memo.trim())p.push(n.memo.trim());return p.join(' · ')}
 function splitOptions(sel){return S.splits.map(s=>`<option value="${esc(s.id)}"${s.id===sel?' selected':''}>${esc(s.name)}</option>`).join('')}
+// ---------- 기록: 달력(월), 한 해(연), 목록 ----------
+let logView='month',calM=null,calY=null,selDay=null;
+const shiftYM=(ym,k)=>{const [y,m]=ym.split('-').map(Number);const d=new Date(y,m-1+k,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const monthInfo=ym=>{const [y,m]=ym.split('-').map(Number);return {y,m,n:new Date(y,m,0).getDate(),lead:new Date(y,m-1,1).getDay()}};
+function look(d){const e=S.log[d];if(!e)return null;const s=byId(e.split),done=e.status==='done';
+  return {e,done,nm:e.label||(s?s.name:(e.name||'지운 분할')),col:s?s.color:'#6b7280',em:done?emo(e.label?{name:e.label}:(s||{name:e.name})):'😴'}}
+function tally(dates){const c={};let done=0,rest=0;for(const d of dates){const L=look(d);if(!L)continue;if(!L.done){rest++;continue}done++;const k=L.nm;c[k]=c[k]||{n:0,em:L.em,col:L.col};c[k].n++}
+  return {done,rest,list:Object.entries(c).sort((a,b)=>b[1].n-a[1].n)}}
+function sumChips(T){return T.list.length?`<div class="sumc">${T.list.map(([nm,v])=>`<span class="sc" style="--c:${esc(v.col)}">${E({emoji:v.em})}${esc(nm)} <b>${v.n}</b></span>`).join('')}</div>`:''}
+function editBox(d){const e=S.log[d];
+  return `<div class="seg" role="group" aria-label="상태"><button data-a="setst" data-d="${d}" data-v="done" aria-pressed="${e.status==='done'}">완료</button><button data-a="setst" data-d="${d}" data-v="rest" aria-pressed="${e.status==='rest'}">쉼</button></div>
+  <select data-in="logsplit" data-d="${d}" aria-label="분할">${e.split?'':`<option value="" selected>${esc(e.label||e.name||'')}</option>`}${splitOptions(e.split)}</select>
+  <textarea data-in="logmemo" data-d="${d}" aria-label="메모" placeholder="메모">${esc((S.notes[d]||{}).memo||'')}</textarea>
+  <button class="btn sub small danger" data-a="dellog" data-d="${d}">이 날 기록 지우기</button>`}
+function dayPanel(d){const L=look(d),n=S.notes[d],ex=n?Object.entries(n.ex||{}).filter(([k,v])=>v&&v.trim()).map(([k,v])=>k+' '+v).join(' · '):'';
+  return `<div class="dayp"><div class="daph"><b>${longDate(d)}</b>${L?`<span class="rs${L.done?' ok':''}">${L.done?'완료':'쉼'}</span>`:''}</div>
+  ${L?`<div class="badge" style="font-size:19px">${E({emoji:L.em})}${esc(L.nm)}</div>${ex?`<p class="hint" style="margin:0">${esc(ex)}</p>`:''}${editBox(d)}`
+  :`<p class="hint" style="margin:0">이 날은 기록이 없어요.</p><select id="dayS" aria-label="분할">${splitOptions(compute(d).next)}</select>
+  <div class="two"><button class="btn go small" data-a="addday" data-d="${d}" data-v="done">완료로 추가</button><button class="btn sub small" data-a="addday" data-d="${d}" data-v="rest">쉼으로 추가</button></div>`}</div>`}
+function renderMonth(t){
+  const ym=calM,{y,m,n,lead}=monthInfo(ym),cur=t.slice(0,7);let g='';const ds=[];
+  for(let i=0;i<lead;i++)g+='<span></span>';
+  for(let k=1;k<=n;k++){const d=ym+'-'+pad(k),L=look(d),fut=d>t;ds.push(d);
+    g+=`<button class="cd${L?(L.done?' dn':' rsd'):''}${d===t?' td':''}${d===selDay?' sel':''}" style="--c:${esc(L?L.col:'transparent')}" data-a="day" data-d="${d}"${fut?' disabled':''} aria-label="${md(d)} ${L?esc(L.nm)+' '+(L.done?'완료':'쉼'):'기록 없음'}"><b>${k}</b><i>${L?esc(L.em):''}</i></button>`}
+  const T=tally(ds);
+  return `<div class="calh"><button class="ib" data-a="calm" data-v="-1" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button class="ib" data-a="calm" data-v="1" aria-label="다음 달"${ym>=cur?' disabled':''}>›</button></div>
+  <div class="cal" data-swipe="m"><div class="wk">${DAYS.map(x=>`<span>${x}</span>`).join('')}</div><div class="grid">${g}</div></div>
+  <p class="msum"><b>운동 ${T.done}일</b>${T.rest?` · 쉼 ${T.rest}일`:''}${ym!==cur?` · <button class="lnk" data-a="calnow">이번 달로</button>`:''}</p>${sumChips(T)}
+  ${selDay&&selDay.startsWith(ym)?dayPanel(selDay):'<p class="hint" style="margin:10px 2px 0">날짜를 누르면 그날 기록을 보고 고칠 수 있어요.</p>'}`}
+function renderYear(t){
+  const y=calY,cur=+t.slice(0,4);let ms='';const ds=[];
+  for(let m=1;m<=12;m++){const ym=y+'-'+pad(m),{n,lead}=monthInfo(ym);let g='',c=0;
+    for(let i=0;i<lead;i++)g+='<i class="x"></i>';
+    for(let k=1;k<=n;k++){const d=ym+'-'+pad(k),L=look(d);ds.push(d);if(L&&L.done)c++;
+      g+=`<i class="${L?(L.done?'dn':'rsd'):''}${d===t?' td':''}"${L?` style="--c:${esc(L.col)}"`:''}></i>`}
+    ms+=`<button class="ym" data-a="gomonth" data-v="${ym}"${ym>t.slice(0,7)?' disabled':''} aria-label="${m}월 운동 ${c}일"><span class="ymh"><b>${m}월</b><span>${c?c+'일':''}</span></span><span class="mg">${g}</span></button>`}
+  const T=tally(ds);
+  return `<div class="calh"><button class="ib" data-a="caly" data-v="-1" aria-label="이전 해">‹</button><b>${y}년</b><button class="ib" data-a="caly" data-v="1" aria-label="다음 해"${y>=cur?' disabled':''}>›</button></div>
+  <p class="msum" style="margin-top:0"><b>운동 ${T.done}일</b>${T.rest?` · 쉼 ${T.rest}일`:''}</p>${sumChips(T)}
+  <div class="yg" data-swipe="y" style="margin-top:12px">${ms}</div>
+  <p class="hint" style="margin:10px 2px 0">칸 색은 그날 한 분할 색이에요. 테두리만 있는 칸은 쉰 날이고, 달을 누르면 그 달 달력이 열려요.</p>`}
 function renderLog(){
   const t=today(),dates=Object.keys(S.log).sort().reverse();
+  if(!calM)calM=t.slice(0,7);if(!calY)calY=+t.slice(0,4);
   const doneIn=(from)=>dates.filter(d=>d>=from&&d<=t&&S.log[d].status==='done').length;
   const w=doneIn(addDays(t,-6)),m=doneIn(t.slice(0,8)+'01'),all=dates.filter(d=>S.log[d].status==='done').length;
-  const rows=dates.map(d=>{const e=S.log[d],s=byId(e.split),nm=e.label||(s?s.name:(e.name||'지운 분할')),col=s?s.color:'#4b5563',em=e.label?{name:e.label}:(s||{name:e.name}),nt=noteText(d),open=openLog===d;
-    return `<div><button class="row" data-a="openlog" data-d="${d}" aria-expanded="${open}"><span class="rd">${md(d)}</span><span class="badge" style="--c:${esc(col)}">${e.status==='done'?E(em):'<span class="em" aria-hidden="true">😴</span>'}${esc(nm)}</span><span class="rs${e.status==='done'?' ok':''}">${e.status==='done'?'완료':'쉼'}</span>${nt?`<span class="rnote">${esc(nt)}</span>`:''}</button>
-    ${open?`<div class="edit"><div class="seg" role="group" aria-label="상태"><button data-a="setst" data-d="${d}" data-v="done" aria-pressed="${e.status==='done'}">완료</button><button data-a="setst" data-d="${d}" data-v="rest" aria-pressed="${e.status==='rest'}">쉼</button></div>
-    <select data-in="logsplit" data-d="${d}" aria-label="분할">${splitOptions(e.split)}</select>
-    <textarea data-in="logmemo" data-d="${d}" aria-label="메모" placeholder="메모">${esc((S.notes[d]||{}).memo||'')}</textarea>
-    <button class="btn sub small danger" data-a="dellog" data-d="${d}">이 날 기록 지우기</button></div>`:''}</div>`}).join('');
-  return `<div class="top"><span class="date">기록</span><span class="sync" id="sync">${syncText()}</span></div>
-  <div class="stats"><div class="stat"><b>${w}</b><span>최근 7일</span></div><div class="stat"><b>${m}</b><span>이번 달</span></div><div class="stat"><b>${all}</b><span>전체</span></div></div>
-  <section class="box"><div class="list"><details><summary>지난 날 기록 추가</summary><div class="pad">
+  let body;
+  if(logView==='month')body=renderMonth(t);
+  else if(logView==='year')body=renderYear(t);
+  else{const rows=dates.map(d=>{const L=look(d),nt=noteText(d),open=openLog===d;
+    return `<div><button class="row" data-a="openlog" data-d="${d}" aria-expanded="${open}"><span class="rd">${md(d)}</span><span class="badge" style="--c:${esc(L.col)}">${E({emoji:L.em})}${esc(L.nm)}</span><span class="rs${L.done?' ok':''}">${L.done?'완료':'쉼'}</span>${nt?`<span class="rnote">${esc(nt)}</span>`:''}</button>
+    ${open?`<div class="edit">${editBox(d)}</div>`:''}</div>`}).join('');
+    body=`<div class="list"><details><summary>지난 날 기록 추가</summary><div class="pad">
   <div class="two"><input type="date" id="addD" max="${t}" value="${addDays(t,-1)}" aria-label="날짜"><select id="addS" aria-label="분할">${splitOptions(compute(addDays(t,-1)).next)}</select></div>
   <div class="two"><button class="btn go small" data-a="addlog" data-v="done">완료로 추가</button><button class="btn sub small" data-a="addlog" data-v="rest">쉼으로 추가</button></div>
-  <p class="hint">기록을 고치면 다음 차례도 그에 맞게 다시 계산돼요.</p></div></details></div></section>
-  <section class="box"><div class="lab"><span>날짜별</span></div><div class="list">${rows||'<p class="pad hint" style="margin:0">아직 기록이 없어요. 오늘 탭에서 완료를 누르면 여기에 쌓여요.</p>'}</div></section>`;
+  <p class="hint">기록을 고치면 다음 차례도 그에 맞게 다시 계산돼요.</p></div></details></div>
+  <div class="list" style="margin-top:12px">${rows||'<p class="pad hint" style="margin:0">아직 기록이 없어요. 오늘 탭에서 완료를 누르면 여기에 쌓여요.</p>'}</div>`}
+  return `<div class="top"><span class="date">기록</span><span class="sync" id="sync">${syncText()}</span></div>
+  <div class="stats"><div class="stat"><b>${w}</b><span>최근 7일</span></div><div class="stat"><b>${m}</b><span>이번 달</span></div><div class="stat"><b>${all}</b><span>전체</span></div></div>
+  <div class="seg" role="group" aria-label="보기" style="margin-top:14px"><button data-a="lv" data-v="month" aria-pressed="${logView==='month'}">월</button><button data-a="lv" data-v="year" aria-pressed="${logView==='year'}">연</button><button data-a="lv" data-v="list" aria-pressed="${logView==='list'}">목록</button></div>
+  <section class="box" style="margin-top:14px">${body}</section>`;
 }
 
 // ---------- 설정 ----------
@@ -408,6 +486,13 @@ function act(a,el){
   if(a==='timer'){startTimer(+ds.s);return}
   if(a==='t30'){tEnd+=30000;tick();return}
   if(a==='tstop'){stopTimer();return}
+  if(a==='lv'){logView=ds.v;selDay=null;render();return}
+  if(a==='calm'){const nx=shiftYM(calM,+ds.v);if(nx>t.slice(0,7))return;calM=nx;selDay=null;render();return}
+  if(a==='calnow'){calM=t.slice(0,7);selDay=null;render();return}
+  if(a==='caly'){const nx=calY+(+ds.v);if(nx>+t.slice(0,4))return;calY=nx;render();return}
+  if(a==='gomonth'){calM=ds.v;logView='month';selDay=null;render();window.scrollTo(0,0);return}
+  if(a==='day'){selDay=selDay===ds.d?null:ds.d;render();if(selDay){const el=document.querySelector('.dayp');el&&el.scrollIntoView&&el.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
+  if(a==='addday'){const d=ds.d,id=document.getElementById('dayS').value;if(d>t)return;snap([d]);S.log[d]={split:id,name:nameOf(id),status:ds.v,at:Date.now()};commit([d]);render();toast(md(d)+' 기록을 추가했어요',true);return}
   if(a==='openlog'){openLog=openLog===ds.d?null:ds.d;render();return}
   if(a==='setst'){const d=ds.d;snap([d]);S.log[d].status=ds.v;S.log[d].at=Date.now();commit([d]);render();return}
   if(a==='dellog'){const d=ds.d;snap([d]);delete S.log[d];openLog=null;commit([d]);render();toast(md(d)+' 기록을 지웠어요',true);return}
@@ -452,11 +537,16 @@ document.addEventListener('input',e=>{const el=e.target,k=el.dataset.in;if(!k)re
 document.addEventListener('change',e=>{const el=e.target,k=el.dataset.in;
   if(el.id==='nextSel'){pickNext=el.value;return}
   if(!k)return;
-  if(k==='logsplit'){const d=el.dataset.d;snap([d]);S.log[d].split=el.value;S.log[d].name=nameOf(el.value);delete S.log[d].label;S.log[d].at=Date.now();commit([d]);render();return}
+  if(k==='logsplit'){const d=el.dataset.d;if(!el.value)return;snap([d]);S.log[d].split=el.value;S.log[d].name=nameOf(el.value);delete S.log[d].label;S.log[d].at=Date.now();commit([d]);render();return}
   if(k==='rulecardio'){S.rules.cardio=el.checked;commit(['cfg']);render();return}
   if(k==='ed-rot'){edit.d.inRot=el.checked;return}
   if(k==='timer'){const v=el.value.split(/[,\s]+/).map(Number).filter(n=>n>=5&&n<=1800).slice(0,6);if(v.length){S.timer=v;commit(['cfg'])}render();return}
 });
+let sx=0,sy=0,sw=null;
+document.addEventListener('touchstart',e=>{const el=e.target.closest('[data-swipe]');sw=el?el.dataset.swipe:null;if(sw){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
+document.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;const k=sw;sw=null;
+  if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;const v=dx<0?1:-1,t=today();
+  if(k==='m'){const nx=shiftYM(calM,v);if(nx>t.slice(0,7))return;calM=nx;selDay=null}else{const nx=calY+v;if(nx>+t.slice(0,4))return;calY=nx}render()},{passive:true});
 let lastDay=today();
 function dayCheck(){if(today()!==lastDay){lastDay=today();if(tab==='today')render()}}
 setInterval(dayCheck,30000);
