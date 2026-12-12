@@ -206,7 +206,7 @@ function seed(){
       {id:'legarm',name:'하체+팔',type:'str',inRot:false,color:'#a16207',ex:[{n:'스쿼트',r:''},{n:'레그 익스텐션',r:''},{n:'레그 컬',r:''},{n:'팔',r:'종목 자유'}]},
       {id:'sh',name:'어깨',type:'str',inRot:false,color:'#7c3aed',ex:[{n:'덤벨 숄더프레스',r:''},{n:'사이드 레터럴 레이즈',r:''},{n:'리어 델트 플라이',r:''},{n:'숄더프레스 머신',r:''}]}
     ],
-    rules:{cardio:true,n:3},timer:[60,90,120],
+    rules:{cardio:true,n:3,auto:true,autoOff:[],autoFrom:t},timer:[60,90,120],
     anchor:{date:start,at:0,done:[],since:3},
     pick:null,asked:{},log:{},notes:{}};
 }
@@ -215,6 +215,7 @@ function loadLocal(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.pa
 let localOk=true;
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){localOk=false}}
 S=loadLocal()||seed();
+if(S.rules.auto===undefined){S.rules.auto=true;S.rules.autoOff=[];S.rules.autoFrom=today();S.cfgAt=Date.now();saveLocal()}
 
 const byId=id=>S.splits.find(s=>s.id===id);
 const nameOf=id=>byId(id)?.name||'';
@@ -276,6 +277,32 @@ let tab='today',undoSnap=null,undoKeys=[],toastT=0,openLog=null,showOther=false,
 function snap(keys){undoSnap=JSON.stringify(S);undoKeys=keys}
 function toast(text,undo){const el=document.getElementById('toast');el.innerHTML='<div role="status"><span>'+esc(text)+'</span>'+(undo?'<button data-a="undo">되돌리기</button>':'')+'</div>';el.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.add('hide'),undo?6000:2500)}
 
+// ---------- 자동 완료 ----------
+// 켜져 있으면, 지난날 중 기록(완료/쉼)이 없는 날은 그날 차례 분할을 한 걸로 적어요. 오늘은 건드리지 않아요.
+const dowOf=d=>{const [y,m,k]=d.split('-').map(Number);return new Date(y,m-1,k).getDay()};
+function autoFill(){
+  if(!S.rules.auto)return [];
+  const t=today(),off=S.rules.autoOff||[];let d=addDays(t,-30);
+  for(const lo of [S.rules.autoFrom||t,S.installed||t])if(d<lo)d=lo;
+  const keys=[];
+  for(;d<t;d=addDays(d,1)){
+    if(S.log[d]||S.asked[d]||off.includes(dowOf(d)))continue;
+    const id=compute(d).next;if(!byId(id))continue;
+    S.log[d]={split:id,name:nameOf(id),status:'done',at:Date.now(),auto:1};keys.push(d)}
+  if(keys.length)commit(keys);
+  return keys}
+// 고친 날 뒤에 자동으로 채운(아직 확인 안 한) 날은 순서가 바뀌었을 수 있으니 다시 채워요
+function refillAfter(d){const ks=Object.keys(S.log).filter(x=>x>d&&S.log[x].auto&&!S.log[x].ok);for(const x of ks)delete S.log[x];
+  const added=autoFill();const all=[...new Set([...ks,...added])];if(all.length)commit(all);return all}
+const pendingAuto=()=>{const t=today();return Object.keys(S.log).filter(d=>S.log[d].auto&&!S.log[d].ok&&d>=addDays(t,-14)).sort()};
+function autoCard(){
+  if(!S.rules.auto)return '';const t=today(),ds=pendingAuto();if(!ds.length)return '';
+  const one=ds.length===1,d=ds[0],e=S.log[d],when=d===addDays(t,-1)?'어제':md(d);
+  const h=one?`${when} ${esc(nameOf(e.split)||e.name)}, 자동 완료했어요`:`${ds.length}일을 자동 완료했어요`;
+  const sub=one?'기록이 없어서 차례대로 했다고 적어 뒀어요.':ds.map(x=>md(x)+' '+esc(nameOf(S.log[x].split)||S.log[x].name)).join(' · ');
+  return `<div class="ask"><h2>${h}</h2><p class="hint" style="margin:-4px 0 12px">${sub}</p>
+  <div class="acts"><button class="btn go small" data-a="auto-ok">맞아요</button>${one?`<button class="btn sub small" data-a="auto-rest" data-d="${d}">쉬었어요</button>`:`<button class="btn sub small" data-a="auto-see">기록에서 고치기</button>`}</div></div>`}
+
 // ---------- 오늘 ----------
 function askCard(){
   const t=today(),y=addDays(t,-1);
@@ -309,7 +336,7 @@ function renderToday(){
   const others=S.splits.filter(s=>s.id!==shown);
   abar=e?'':`<div class="acts"><button class="btn go" data-a="done">완료</button><button class="btn sub" data-a="rest">오늘 쉼</button></div>`;
   return `<div class="top"><span class="date">${longDate(t)}</span><span class="sync" id="sync">${syncText()}</span></div>
-  ${askCard()}
+  ${autoCard()||askCard()}
   <section class="hero" style="--c:${esc(sp.color)}" aria-live="polite"><div class="htop"><div class="hl">${esc(label)}</div><div class="hemo" aria-hidden="true">${esc(heroEmo)}</div></div><h1>${esc(heroName)}</h1><div class="hn">${esc(nextLine)}</div></section>
   ${e?`<div class="acts"><button class="btn sub wide" data-a="clear-today">오늘 기록 취소</button></div>`:''}
   ${e?'':`<section class="box"><div class="lab"><span>다른 부위로 바꾸기</span>${pick?'<button data-a="pick" data-id="'+esc(planned)+'" style="color:var(--ink);font-weight:700;min-height:32px">원래대로</button>':''}</div>
@@ -339,7 +366,7 @@ function editBox(d){const e=S.log[d];
   <textarea data-in="logmemo" data-d="${d}" aria-label="메모" placeholder="메모">${esc((S.notes[d]||{}).memo||'')}</textarea>
   <button class="btn sub small danger" data-a="dellog" data-d="${d}">이 날 기록 지우기</button>`}
 function dayPanel(d){const L=look(d),n=S.notes[d],ex=n?Object.entries(n.ex||{}).filter(([k,v])=>v&&v.trim()).map(([k,v])=>k+' '+v).join(' · '):'';
-  return `<div class="dayp"><div class="daph"><b>${longDate(d)}</b>${L?`<span class="rs${L.done?' ok':''}">${L.done?'완료':'쉼'}</span>`:''}</div>
+  return `<div class="dayp"><div class="daph"><b>${longDate(d)}</b>${L?`<span class="rs${L.done?' ok':''}">${S.log[d].auto&&!S.log[d].ok?'자동 ':''}${L.done?'완료':'쉼'}</span>`:''}</div>
   ${L?`<div class="badge" style="font-size:19px;--c:${esc(L.col2)}">${E()}${esc(L.nm)}</div>${ex?`<p class="hint" style="margin:0">${esc(ex)}</p>`:''}${editBox(d)}`
   :`<p class="hint" style="margin:0">이 날은 기록이 없어요.</p><select id="dayS" aria-label="분할">${splitOptions(compute(d).next)}</select>
   <div class="two"><button class="btn go small" data-a="addday" data-d="${d}" data-v="done">완료로 추가</button><button class="btn sub small" data-a="addday" data-d="${d}" data-v="rest">쉼으로 추가</button></div>`}</div>`}
@@ -403,7 +430,9 @@ function renderSet(){
   ${edit&&edit.id==='__new'?editor():''}</div></section>
   <section class="box"><div class="lab"><span>규칙</span></div><div class="list">
   <label class="tog"><span><b>근력 ${S.rules.n}번 하면 유산소 하루</b><br><span class="hint">유산소 분할이 있어야 해요</span></span><input type="checkbox" data-in="rulecardio" ${S.rules.cardio?'checked':''}></label>
-  <div class="tog" style="border-top:1px solid var(--line)"><b>근력 몇 번마다</b><div class="stepper"><button class="ib" data-a="n" data-v="-1" aria-label="줄이기">−</button><b>${S.rules.n}</b><button class="ib" data-a="n" data-v="1" aria-label="늘리기">＋</button></div></div></div></section>
+  <div class="tog" style="border-top:1px solid var(--line)"><b>근력 몇 번마다</b><div class="stepper"><button class="ib" data-a="n" data-v="-1" aria-label="줄이기">−</button><b>${S.rules.n}</b><button class="ib" data-a="n" data-v="1" aria-label="늘리기">＋</button></div></div>
+  <label class="tog" style="border-top:1px solid var(--line)"><span><b>기록 안 한 날은 자동 완료</b><br><span class="hint">다음 날 열면 그날 차례 분할을 했다고 적어요. 오늘 화면에서 바로 쉼으로 바꿀 수 있어요.</span></span><input type="checkbox" data-in="ruleauto" ${S.rules.auto?'checked':''}></label>
+  ${S.rules.auto?`<div class="pad" style="padding-top:0"><p class="hint" style="margin:0 0 8px">자동으로 채우지 않을 요일 (그날은 다음 날 물어봐요)</p><div class="seg" role="group" aria-label="자동 완료 안 할 요일">${DAYS.map((x,i)=>`<button data-a="autooff" data-v="${i}" aria-pressed="${(S.rules.autoOff||[]).includes(i)}">${x}</button>`).join('')}</div></div>`:''}</div></section>
   <section class="box"><div class="lab"><span>오늘 할 분할 맞추기</span></div><div class="list"><div class="pad">
   <p class="hint" style="margin:0">지금은 <b style="color:var(--ink)">${esc(nameOf(nextNow))}</b> 차례예요. 실제와 다르면 골라서 맞춰요. 지난 기록은 그대로 남아요.</p>
   <div class="two"><select id="nextSel" aria-label="오늘 할 분할">${splitOptions(pickNext||nextNow)}</select><button class="btn go small" data-a="setnext">이걸로 맞추기</button></div></div></div></section>
@@ -498,8 +527,12 @@ function act(a,el){
   if(a==='day'){selDay=selDay===ds.d?null:ds.d;render();if(selDay){const el=document.querySelector('.dayp');el&&el.scrollIntoView&&el.scrollIntoView({block:'nearest',behavior:'smooth'})}return}
   if(a==='addday'){const d=ds.d,id=document.getElementById('dayS').value;if(d>t)return;snap([d]);S.log[d]={split:id,name:nameOf(id),status:ds.v,at:Date.now()};commit([d]);render();toast(md(d)+' 기록을 추가했어요',true);return}
   if(a==='openlog'){openLog=openLog===ds.d?null:ds.d;render();return}
-  if(a==='setst'){const d=ds.d;snap([d]);S.log[d].status=ds.v;S.log[d].at=Date.now();commit([d]);render();return}
-  if(a==='dellog'){const d=ds.d;snap([d]);delete S.log[d];openLog=null;commit([d]);render();toast(md(d)+' 기록을 지웠어요',true);return}
+  if(a==='setst'){const d=ds.d;snap([d]);S.log[d].status=ds.v;S.log[d].at=Date.now();S.log[d].ok=1;commit([d]);const r=refillAfter(d);undoKeys=[d,...r];render();return}
+  if(a==='dellog'){const d=ds.d;snap([d,'cfg']);delete S.log[d];if(d<t)S.asked[d]=true;openLog=null;commit([d,'cfg']);const r=refillAfter(d);undoKeys=[d,'cfg',...r];render();toast(md(d)+' 기록을 지웠어요',true);return}
+  if(a==='auto-ok'){const ks=pendingAuto();snap(ks);for(const d of ks)S.log[d].ok=1;commit(ks);render();return}
+  if(a==='auto-rest'){const d=ds.d;snap(Object.keys(S.log).filter(x=>x>=d));S.log[d].status='rest';S.log[d].ok=1;S.log[d].at=Date.now();commit([d]);const r=refillAfter(d);undoKeys=[d,...r];render();toast(md(d)+' 기록을 쉼으로 바꿨어요. 오늘은 '+nameOf(compute(t).next)+' 차례',true);return}
+  if(a==='auto-see'){const d=pendingAuto()[0];tab='log';logView='month';calM=d.slice(0,7);selDay=d;render();window.scrollTo(0,0);return}
+  if(a==='autooff'){const v=+ds.v,o=S.rules.autoOff=S.rules.autoOff||[];const i=o.indexOf(v);if(i>=0)o.splice(i,1);else o.push(v);commit(['cfg']);render();return}
   if(a==='addlog'){const d=document.getElementById('addD').value,id=document.getElementById('addS').value;if(!d||d>t){toast('오늘이나 지난 날짜를 골라 주세요');return}
     snap([d]);S.log[d]={split:id,name:nameOf(id),status:ds.v,at:Date.now()};commit([d]);openLog=d;render();toast(md(d)+' 기록을 추가했어요',true);return}
   if(a==='mv'){const i=+ds.i,j=i+(+ds.dir);if(j<0||j>=S.splits.length)return;const [x]=S.splits.splice(i,1);S.splits.splice(j,0,x);commit(['cfg']);render();return}
@@ -541,8 +574,9 @@ document.addEventListener('input',e=>{const el=e.target,k=el.dataset.in;if(!k)re
 document.addEventListener('change',e=>{const el=e.target,k=el.dataset.in;
   if(el.id==='nextSel'){pickNext=el.value;return}
   if(!k)return;
-  if(k==='logsplit'){const d=el.dataset.d;if(!el.value)return;snap([d]);S.log[d].split=el.value;S.log[d].name=nameOf(el.value);delete S.log[d].label;S.log[d].at=Date.now();commit([d]);render();return}
+  if(k==='logsplit'){const d=el.dataset.d;if(!el.value)return;snap([d]);S.log[d].split=el.value;S.log[d].name=nameOf(el.value);delete S.log[d].label;S.log[d].at=Date.now();S.log[d].ok=1;commit([d]);const r=refillAfter(d);undoKeys=[d,...r];render();return}
   if(k==='rulecardio'){S.rules.cardio=el.checked;commit(['cfg']);render();return}
+  if(k==='ruleauto'){S.rules.auto=el.checked;if(el.checked)S.rules.autoFrom=today();commit(['cfg']);render();return}
   if(k==='ed-rot'){edit.d.inRot=el.checked;return}
   if(k==='timer'){const v=el.value.split(/[,\s]+/).map(Number).filter(n=>n>=5&&n<=1800).slice(0,6);if(v.length){S.timer=v;commit(['cfg'])}render();return}
 });
@@ -552,13 +586,14 @@ document.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches
   if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;const v=dx<0?1:-1,t=today();
   if(k==='m'){const nx=shiftYM(calM,v);if(nx>t.slice(0,7))return;calM=nx;selDay=null}else{const nx=calY+v;if(nx>+t.slice(0,4))return;calY=nx}render()},{passive:true});
 let lastDay=today();
-function dayCheck(){if(today()!==lastDay){lastDay=today();if(tab==='today')render()}}
+function dayCheck(){if(today()!==lastDay){lastDay=today();const k=autoFill();if(tab==='today'||k.length)render()}}
 setInterval(dayCheck,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){dayCheck();if(tEnd)tick()}});
 
 // 노션에 있던 지난 기록(11/27~12/12). 처음 열 때 한 번만 더하고, 이미 있는 날은 건드리지 않아요.
 const PAST=[["2026-11-27", "등+하체", "done"], ["2026-11-28", "어깨", "done"], ["2026-11-29", "가슴+복근", "done", "다이소 장보기 가는 길에"], ["2026-11-30", "등", "done", "유산소 대신 등"], ["2026-12-01", "유산소+팔", "done", "팔 + 유산소"], ["2026-12-03", "어깨+하체", "done"], ["2026-12-04", "가슴", "rest", "내일로 미룸"], ["2026-12-05", "가슴+복근", "done", "부대, 12/4 가슴을 미룸 · 복근도 같이 함"], ["2026-12-06", "등", "done", "부대, 계획에서 하루 밀림"], ["2026-12-07", "어깨+하체", "done", "화요일로 미루려다 오늘 함"], ["2026-12-08", "유산소", "done"], ["2026-12-09", "가슴+복근", "done"], ["2026-12-10", "등", "done"], ["2026-12-11", "어깨+하체", "done"], ["2026-12-12", "유산소", "done", "복귀일이지만 운동함"]];
 if(!S.past1){mergeRecords(PAST);S.past1=1}
+autoFill();
 render();
 saveLocal();
 initSync();
