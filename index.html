@@ -30,35 +30,35 @@ h1,h2,h3{margin:0;line-height:1.1}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:4px 2px 14px}
 .date{font-size:20px;font-weight:700}
 .sync{font-size:13px;color:var(--mute)}
-.hero{background:var(--c);color:#fff;border-radius:24px;padding:22px 22px 24px;min-height:200px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.hero{background:var(--c);color:#fff;border-radius:24px;padding:20px 22px 22px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
 .hl{font-size:16px;font-weight:600;opacity:.92}
 .htop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.hemo{font-size:46px;line-height:1;flex:none}
+.hemo{font-size:34px;line-height:1;flex:none;opacity:.95}
 .em{font-size:1.15em;line-height:1;flex:none}
 .hero h1{font-size:clamp(46px,14vw,68px);font-weight:800;letter-spacing:-.02em;line-height:1.02;overflow-wrap:anywhere}
 .hn{font-size:17px;font-weight:600;opacity:.95}
 .acts{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-top:12px}
 .btn{min-height:60px;border-radius:16px;font-size:20px;font-weight:700;padding:0 16px}
 .go{background:var(--ink);color:var(--bg)}
-.sub{background:var(--card);border:2px solid var(--line)}
+.sub{background:var(--card)}
 .wide{grid-column:1/-1}
 .small{min-height:48px;font-size:17px;border-radius:14px}
 sec,section.box{display:block;margin-top:22px}
-.lab{font-size:15px;font-weight:700;color:var(--mute);margin:0 2px 8px;display:flex;justify-content:space-between;gap:8px}
+.lab{font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--mute);margin:0 2px 8px;display:flex;justify-content:space-between;gap:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:52px;padding:0 16px;border-radius:999px;background:var(--card);border:2px solid color-mix(in srgb,var(--c) 40%,var(--line));font-size:17px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
-.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.chip{min-height:52px;padding:0 16px;border-radius:999px;background:var(--card);border:0;font-size:17px;font-weight:700;display:inline-flex;align-items:center;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 .round{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.step{padding:8px 14px;border-radius:12px;background:var(--card);font-weight:700;font-size:16px;display:inline-flex;gap:8px;align-items:center;border:2px solid transparent}
+.step{padding:9px 14px;border-radius:12px;background:var(--card);font-weight:700;font-size:16px;display:inline-flex;gap:8px;align-items:center}
 .step.d{color:var(--mute);text-decoration:line-through}
-.step.now{border-color:var(--c);background:var(--bg)}
+.step.now{background:color-mix(in srgb,var(--c) 18%,var(--bg));box-shadow:inset 0 0 0 2px var(--c)}
 .cnote{font-size:15px;color:var(--mute);margin:8px 2px 0}
 .list{background:var(--card);border-radius:18px;overflow:hidden}
 .ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,9.5em);gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
 .ex:first-child{border-top:0}
 .exn{font-weight:700;font-size:17px}
 .exr{font-size:14px;color:var(--mute)}
-input,select,textarea{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;min-height:48px;width:100%}
+input,select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;min-height:48px;width:100%}
 textarea{min-height:80px;resize:vertical}
 .timer{background:var(--card);border-radius:18px;padding:14px}
 .tbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}
@@ -81,7 +81,7 @@ nav button[aria-current=page]{color:var(--ink)}
 .toast div{pointer-events:auto;max-width:616px;width:100%;background:var(--card2);color:var(--ink);border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;font-weight:600;box-shadow:0 6px 24px rgb(0 0 0/.18)}
 .toast span{flex:1}
 .toast button{min-height:44px;padding:0 14px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700}
-.ask{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+.ask{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px}
 .ask h2{font-size:21px;margin-bottom:12px}
 .ask .acts{margin-top:0}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -131,32 +131,35 @@ details[open] summary::after{content:"－"}
 .wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .wk span{text-align:center;font-size:13px;font-weight:700;color:var(--mute);padding:0 0 6px}
 .wk span:first-child{color:var(--warn)}
-.cd{aspect-ratio:1/1.2;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 0 0;border:2px solid transparent;overflow:hidden}
-.cd b{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25;min-width:1.7em;border-radius:999px}
-.cd i{font-style:normal;font-size:15px;line-height:1.3;letter-spacing:-1px;white-space:nowrap}
-.cd.dn{background:color-mix(in srgb,var(--c) 26%,var(--bg));border-color:var(--c)}
-.cd.rsd{border:2px dashed var(--line)}
-.cd.rsd i{opacity:.7}
+.cd{aspect-ratio:1/1.1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0;overflow:hidden}
+.cd b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.6;min-width:1.75em;border-radius:999px;text-align:center}
+.cd i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.cd small{font-size:11px;font-weight:700;color:var(--mute);line-height:1}
+.cd.dn{background:color-mix(in srgb,var(--c) 20%,var(--bg))}
+.cd.dn b{font-weight:800}
+.cd.rsd{box-shadow:inset 0 0 0 1.5px var(--line)}
+
 .cd.td b{background:var(--ink);color:var(--bg)}
-.cd.sel{box-shadow:0 0 0 3px var(--ink)}
+.cd.sel{box-shadow:inset 0 0 0 2.5px var(--ink)}
 .cd:disabled{opacity:.3}
-.msum{margin:12px 2px 8px;font-size:16px;color:var(--mute)}
+.msum{margin:14px 2px 8px;font-size:16px;color:var(--mute)}
 .msum b{color:var(--ink)}
 .lnk{font-weight:700;color:var(--ink);text-decoration:underline;min-height:32px}
-.sumc{display:flex;flex-wrap:wrap;gap:6px}
-.sc{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--card);border:2px solid color-mix(in srgb,var(--c) 40%,var(--line));font-weight:700;font-size:15px}
+.sumc{display:flex;flex-wrap:wrap;gap:6px 16px;padding:0 2px}
+.sc{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:15px;color:var(--ink)}
+.sc b{color:var(--mute);font-weight:700}
 .dayp{margin-top:14px;background:var(--card);border-radius:18px;padding:14px;display:grid;gap:10px}
 .daph{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:18px}
 .yg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;touch-action:pan-y}
 .ym{background:var(--card);border-radius:14px;padding:8px;display:grid;gap:6px;text-align:start}
 .ym:disabled{opacity:.4}
 .ymh{display:flex;justify-content:space-between;align-items:baseline;font-size:15px}
-.ymh span{color:var(--ok);font-weight:800;font-size:14px}
+.ymh span{color:var(--mute);font-weight:700;font-size:13px}
 .mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .mg i{aspect-ratio:1;border-radius:3px;background:var(--card2)}
 .mg i.x{background:transparent}
 .mg i.dn{background:var(--c)}
-.mg i.rsd{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mute)}
+.mg i.rsd{background:transparent;box-shadow:inset 0 0 0 1px var(--mute)}
 .mg i.td{outline:2px solid var(--ink)}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -187,8 +190,8 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const md=s=>{const d=parse(s);return (d.getMonth()+1)+'/'+d.getDate()+' '+DAYS[d.getDay()]};
 const EMO=[['복근','🍫'],['가슴','🏋️'],['등','🧗'],['유산소','🏃'],['달리기','🏃'],['러닝','🏃'],['팔','💪'],['이두','💪'],['삼두','💪'],['어깨','🙌'],['하체','🦵'],['다리','🦵'],['엉덩이','🍑'],['둔근','🍑'],['전신','🔥'],['스트레칭','🧘'],['요가','🧘'],['수영','🏊'],['자전거','🚴']];
 // 분할 이모지: 직접 고른 게 있으면 그것, 없으면 이름의 부위마다 하나씩
-function emo(sp){if(!sp)return '';if(sp.emoji)return sp.emoji;const out=[];for(const part of String(sp.name||'').split(/[+,·/&\s]+/)){const hit=EMO.find(([k])=>part.includes(k));if(hit&&!out.includes(hit[1]))out.push(hit[1])}return out.slice(0,3).join('')||'🔥'}
-const E=sp=>'<span class="em" aria-hidden="true">'+esc(emo(sp))+'</span>';
+function emo(sp){if(!sp)return '';if(sp.emoji)return sp.emoji;for(const part of String(sp.name||'').split(/[+,·/&\s]+/)){const hit=EMO.find(([k])=>part.includes(k));if(hit)return hit[1]}return ''}
+const E=()=>'<i class="dot" aria-hidden="true"></i>';
 const longDate=s=>{const d=parse(s);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+DAYS[d.getDay()]+'요일'};
 
 function seed(){
@@ -289,7 +292,7 @@ function renderToday(){
   const pick=!e&&S.pick&&S.pick.date===t&&byId(S.pick.split)?S.pick.split:null;
   const shown=e&&e.status==='done'?e.split:(pick||planned);
   const sp=byId(shown)||{name:e?.name||'분할을 만들어 주세요',color:'#4b5563',ex:[]};
-  const heroName=e&&e.status==='done'&&e.label?e.label:sp.name,heroEmo=e&&e.status!=='done'?'😴':emo(e&&e.status==='done'&&e.label?{name:e.label}:sp);
+  const heroName=e&&e.status==='done'&&e.label?e.label:sp.name,heroEmo=e&&e.status!=='done'?'':emo(e&&e.status==='done'&&e.label?{name:e.label}:sp);
   let label,nextLine;
   if(e&&e.status==='done'){label='오늘 완료';nextLine='다음 차례: '+nameOf(compute(addDays(t,1)).next)}
   else if(e){label='오늘은 쉬는 날';nextLine='다음에도 '+nameOf(planned)+'부터 해요'}
@@ -303,7 +306,7 @@ function renderToday(){
   const note=S.notes[t]||{};
   const exHtml=(sp.ex||[]).map((x,i)=>`<div class="ex"><div><div class="exn">${esc(x.n)}</div>${x.r?`<div class="exr">${esc(x.r)}</div>`:''}</div><input aria-label="${esc(x.n)} 기록" data-in="ex" data-k="${esc(x.n)}" value="${esc((note.ex||{})[x.n]||'')}" placeholder="무게×횟수" inputmode="text" autocomplete="off"></div>`).join('');
   const others=S.splits.filter(s=>s.id!==shown);
-  abar=e?'':`<div class="acts"><button class="btn go" data-a="done">${esc(emo(sp))} 완료</button><button class="btn sub" data-a="rest">오늘 쉼</button></div>`;
+  abar=e?'':`<div class="acts"><button class="btn go" data-a="done">완료</button><button class="btn sub" data-a="rest">오늘 쉼</button></div>`;
   return `<div class="top"><span class="date">${longDate(t)}</span><span class="sync" id="sync">${syncText()}</span></div>
   ${askCard()}
   <section class="hero" style="--c:${esc(sp.color)}" aria-live="polite"><div class="htop"><div class="hl">${esc(label)}</div><div class="hemo" aria-hidden="true">${esc(heroEmo)}</div></div><h1>${esc(heroName)}</h1><div class="hn">${esc(nextLine)}</div></section>
@@ -325,10 +328,10 @@ let logView='month',calM=null,calY=null,selDay=null;
 const shiftYM=(ym,k)=>{const [y,m]=ym.split('-').map(Number);const d=new Date(y,m-1+k,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
 const monthInfo=ym=>{const [y,m]=ym.split('-').map(Number);return {y,m,n:new Date(y,m,0).getDate(),lead:new Date(y,m-1,1).getDay()}};
 function look(d){const e=S.log[d];if(!e)return null;const s=byId(e.split),done=e.status==='done';
-  return {e,done,nm:e.label||(s?s.name:(e.name||'지운 분할')),col:s?s.color:'#6b7280',em:done?emo(e.label?{name:e.label}:(s||{name:e.name})):'😴'}}
-function tally(dates){const c={};let done=0,rest=0;for(const d of dates){const L=look(d);if(!L)continue;if(!L.done){rest++;continue}done++;const k=L.nm;c[k]=c[k]||{n:0,em:L.em,col:L.col};c[k].n++}
+  return {e,done,nm:e.label||(s?s.name:(e.name||'지운 분할')),col:s?s.color:'#6b7280',col2:done?(s?s.color:'#6b7280'):'#9ca3af'}}
+function tally(dates){const c={};let done=0,rest=0;for(const d of dates){const L=look(d);if(!L)continue;if(!L.done){rest++;continue}done++;const k=L.nm;c[k]=c[k]||{n:0,col:L.col};c[k].n++}
   return {done,rest,list:Object.entries(c).sort((a,b)=>b[1].n-a[1].n)}}
-function sumChips(T){return T.list.length?`<div class="sumc">${T.list.map(([nm,v])=>`<span class="sc" style="--c:${esc(v.col)}">${E({emoji:v.em})}${esc(nm)} <b>${v.n}</b></span>`).join('')}</div>`:''}
+function sumChips(T){return T.list.length?`<div class="sumc">${T.list.map(([nm,v])=>`<span class="sc" style="--c:${esc(v.col)}">${E()}${esc(nm)} <b>${v.n}</b></span>`).join('')}</div>`:''}
 function editBox(d){const e=S.log[d];
   return `<div class="seg" role="group" aria-label="상태"><button data-a="setst" data-d="${d}" data-v="done" aria-pressed="${e.status==='done'}">완료</button><button data-a="setst" data-d="${d}" data-v="rest" aria-pressed="${e.status==='rest'}">쉼</button></div>
   <select data-in="logsplit" data-d="${d}" aria-label="분할">${e.split?'':`<option value="" selected>${esc(e.label||e.name||'')}</option>`}${splitOptions(e.split)}</select>
@@ -336,14 +339,14 @@ function editBox(d){const e=S.log[d];
   <button class="btn sub small danger" data-a="dellog" data-d="${d}">이 날 기록 지우기</button>`}
 function dayPanel(d){const L=look(d),n=S.notes[d],ex=n?Object.entries(n.ex||{}).filter(([k,v])=>v&&v.trim()).map(([k,v])=>k+' '+v).join(' · '):'';
   return `<div class="dayp"><div class="daph"><b>${longDate(d)}</b>${L?`<span class="rs${L.done?' ok':''}">${L.done?'완료':'쉼'}</span>`:''}</div>
-  ${L?`<div class="badge" style="font-size:19px">${E({emoji:L.em})}${esc(L.nm)}</div>${ex?`<p class="hint" style="margin:0">${esc(ex)}</p>`:''}${editBox(d)}`
+  ${L?`<div class="badge" style="font-size:19px;--c:${esc(L.col2)}">${E()}${esc(L.nm)}</div>${ex?`<p class="hint" style="margin:0">${esc(ex)}</p>`:''}${editBox(d)}`
   :`<p class="hint" style="margin:0">이 날은 기록이 없어요.</p><select id="dayS" aria-label="분할">${splitOptions(compute(d).next)}</select>
   <div class="two"><button class="btn go small" data-a="addday" data-d="${d}" data-v="done">완료로 추가</button><button class="btn sub small" data-a="addday" data-d="${d}" data-v="rest">쉼으로 추가</button></div>`}</div>`}
 function renderMonth(t){
   const ym=calM,{y,m,n,lead}=monthInfo(ym),cur=t.slice(0,7);let g='';const ds=[];
   for(let i=0;i<lead;i++)g+='<span></span>';
   for(let k=1;k<=n;k++){const d=ym+'-'+pad(k),L=look(d),fut=d>t;ds.push(d);
-    g+=`<button class="cd${L?(L.done?' dn':' rsd'):''}${d===t?' td':''}${d===selDay?' sel':''}" style="--c:${esc(L?L.col:'transparent')}" data-a="day" data-d="${d}"${fut?' disabled':''} aria-label="${md(d)} ${L?esc(L.nm)+' '+(L.done?'완료':'쉼'):'기록 없음'}"><b>${k}</b><i>${L?esc(L.em):''}</i></button>`}
+    g+=`<button class="cd${L?(L.done?' dn':' rsd'):''}${d===t?' td':''}${d===selDay?' sel':''}" style="--c:${esc(L?L.col:'transparent')}" data-a="day" data-d="${d}"${fut?' disabled':''} aria-label="${md(d)} ${L?esc(L.nm)+' '+(L.done?'완료':'쉼'):'기록 없음'}"><b>${k}</b>${L?(L.done?'<i></i>':'<small>쉼</small>'):''}</button>`}
   const T=tally(ds);
   return `<div class="calh"><button class="ib" data-a="calm" data-v="-1" aria-label="이전 달">‹</button><b>${y}년 ${m}월</b><button class="ib" data-a="calm" data-v="1" aria-label="다음 달"${ym>=cur?' disabled':''}>›</button></div>
   <div class="cal" data-swipe="m"><div class="wk">${DAYS.map(x=>`<span>${x}</span>`).join('')}</div><div class="grid">${g}</div></div>
@@ -370,7 +373,7 @@ function renderLog(){
   if(logView==='month')body=renderMonth(t);
   else if(logView==='year')body=renderYear(t);
   else{const rows=dates.map(d=>{const L=look(d),nt=noteText(d),open=openLog===d;
-    return `<div><button class="row" data-a="openlog" data-d="${d}" aria-expanded="${open}"><span class="rd">${md(d)}</span><span class="badge" style="--c:${esc(L.col)}">${E({emoji:L.em})}${esc(L.nm)}</span><span class="rs${L.done?' ok':''}">${L.done?'완료':'쉼'}</span>${nt?`<span class="rnote">${esc(nt)}</span>`:''}</button>
+    return `<div><button class="row" data-a="openlog" data-d="${d}" aria-expanded="${open}"><span class="rd">${md(d)}</span><span class="badge" style="--c:${esc(L.col2)}">${E()}${esc(L.nm)}</span><span class="rs${L.done?' ok':''}">${L.done?'완료':'쉼'}</span>${nt?`<span class="rnote">${esc(nt)}</span>`:''}</button>
     ${open?`<div class="edit">${editBox(d)}</div>`:''}</div>`}).join('');
     body=`<div class="list"><details><summary>지난 날 기록 추가</summary><div class="pad">
   <div class="two"><input type="date" id="addD" max="${t}" value="${addDays(t,-1)}" aria-label="날짜"><select id="addS" aria-label="분할">${splitOptions(compute(addDays(t,-1)).next)}</select></div>
@@ -388,7 +391,7 @@ function renderSet(){
   const t=today(),list=S.splits;
   const rows=list.map((s,i)=>{const tag=(s.type==='cardio'?'유산소':'근력')+' · '+(s.inRot?(s.type==='cardio'?'규칙에 따라 들어감':'순서에 포함'):'바꾸기에서만');
     const ed=edit&&edit.id===s.id;
-    return `<div><div class="srow"><div><div class="sname" style="--c:${esc(s.color)}">${E(s)}${esc(s.name)}<i class="dot"></i></div><div class="stag">${tag} · 종목 ${s.ex.length}개</div></div>
+    return `<div><div class="srow"><div><div class="sname" style="--c:${esc(s.color)}">${E(s)}${esc(s.name)}</div><div class="stag">${tag} · 종목 ${s.ex.length}개</div></div>
     <div style="display:flex;gap:6px"><button class="ib" data-a="mv" data-i="${i}" data-dir="-1" ${i===0?'disabled':''} aria-label="${esc(s.name)} 위로">↑</button><button class="ib" data-a="mv" data-i="${i}" data-dir="1" ${i===list.length-1?'disabled':''} aria-label="${esc(s.name)} 아래로">↓</button><button class="ib" data-a="edit" data-id="${esc(s.id)}">${ed?'닫기':'편집'}</button></div></div>
     ${ed?editor():''}</div>`}).join('');
   const nextNow=compute(t).next;
@@ -417,7 +420,7 @@ function renderSet(){
 function editor(){
   const d=edit.d;
   return `<div class="edit" style="padding-top:14px"><input data-in="ed-name" value="${esc(d.name)}" placeholder="분할 이름 (예: 가슴+삼두)" aria-label="분할 이름">
-  <input data-in="ed-emoji" value="${esc(d.emoji||'')}" placeholder="이모지 (비우면 자동: ${esc(emo({name:d.name}))})" aria-label="이모지" autocomplete="off">
+  <input data-in="ed-emoji" value="${esc(d.emoji||'')}" placeholder="오늘 화면 이모지 (비우면 자동: ${esc(emo({name:d.name})||'없음')})" aria-label="오늘 화면 이모지" autocomplete="off">
   <div class="seg" role="group" aria-label="종류"><button data-a="ed-type" data-v="str" aria-pressed="${d.type==='str'}">근력</button><button data-a="ed-type" data-v="cardio" aria-pressed="${d.type==='cardio'}">유산소</button></div>
   <label class="tog" style="padding:4px 2px"><span><b>${d.type==='cardio'?'유산소 규칙에 쓰기':'순서에 넣기'}</b><br><span class="hint">끄면 오늘 탭의 ‘바꾸기’에서만 골라요</span></span><input type="checkbox" data-in="ed-rot" ${d.inRot?'checked':''}></label>
   <div class="sw" role="group" aria-label="색">${COLORS.map(c=>`<button style="--c:${c}" data-a="ed-color" data-v="${c}" aria-pressed="${d.color===c}" aria-label="색 ${c}"></button>`).join('')}</div>

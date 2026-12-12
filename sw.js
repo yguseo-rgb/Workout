@@ -1,5 +1,5 @@
 // 오늘 운동 오프라인 캐시. 앱 파일을 바꾸면 V를 올려요.
-const V='wk-v5';
+const V='wk-v6';
 const FONT='wk-font';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const FONT_CSS='https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
