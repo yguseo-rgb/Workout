@@ -61,6 +61,7 @@ sec,section.box{display:block;margin-top:22px}
 input,select,textarea{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;min-height:48px;width:100%}
 textarea{min-height:80px;resize:vertical}
 .timer{background:var(--card);border-radius:18px;padding:14px}
+.timer .sub{background:var(--bg)}
 .tbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}
 .tbar{position:fixed;left:0;right:0;bottom:calc(68px + env(safe-area-inset-bottom));display:flex;justify-content:center;padding:0 12px 8px;pointer-events:none;z-index:6}
 .tin{pointer-events:auto;max-width:616px;width:100%;background:var(--ink);color:var(--bg);border-radius:18px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:10px}
@@ -329,7 +330,7 @@ const shiftYM=(ym,k)=>{const [y,m]=ym.split('-').map(Number);const d=new Date(y,
 const monthInfo=ym=>{const [y,m]=ym.split('-').map(Number);return {y,m,n:new Date(y,m,0).getDate(),lead:new Date(y,m-1,1).getDay()}};
 function look(d){const e=S.log[d];if(!e)return null;const s=byId(e.split),done=e.status==='done';
   return {e,done,nm:e.label||(s?s.name:(e.name||'지운 분할')),col:s?s.color:'#6b7280',col2:done?(s?s.color:'#6b7280'):'#9ca3af'}}
-function tally(dates){const c={};let done=0,rest=0;for(const d of dates){const L=look(d);if(!L)continue;if(!L.done){rest++;continue}done++;const k=L.nm;c[k]=c[k]||{n:0,col:L.col};c[k].n++}
+function tally(dates){const c={};let done=0,rest=0;for(const d of dates){const L=look(d);if(!L)continue;if(!L.done){rest++;continue}done++;const sp=byId(L.e.split),k=sp?sp.name:L.nm;c[k]=c[k]||{n:0,col:L.col};c[k].n++}
   return {done,rest,list:Object.entries(c).sort((a,b)=>b[1].n-a[1].n)}}
 function sumChips(T){return T.list.length?`<div class="sumc">${T.list.map(([nm,v])=>`<span class="sc" style="--c:${esc(v.col)}">${E()}${esc(nm)} <b>${v.n}</b></span>`).join('')}</div>`:''}
 function editBox(d){const e=S.log[d];
