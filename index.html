@@ -462,6 +462,9 @@ function dayCheck(){if(today()!==lastDay){lastDay=today();if(tab==='today')rende
 setInterval(dayCheck,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){dayCheck();if(tEnd)tick()}});
 
+// 노션에 있던 지난 기록(11/27~12/12). 처음 열 때 한 번만 더하고, 이미 있는 날은 건드리지 않아요.
+const PAST=[["2026-11-27", "등+하체", "done"], ["2026-11-28", "어깨", "done"], ["2026-11-29", "가슴+복근", "done", "다이소 장보기 가는 길에"], ["2026-11-30", "등", "done", "유산소 대신 등"], ["2026-12-01", "유산소+팔", "done", "팔 + 유산소"], ["2026-12-03", "어깨+하체", "done"], ["2026-12-04", "가슴", "rest", "내일로 미룸"], ["2026-12-05", "가슴+복근", "done", "부대, 12/4 가슴을 미룸 · 복근도 같이 함"], ["2026-12-06", "등", "done", "부대, 계획에서 하루 밀림"], ["2026-12-07", "어깨+하체", "done", "화요일로 미루려다 오늘 함"], ["2026-12-08", "유산소", "done"], ["2026-12-09", "가슴+복근", "done"], ["2026-12-10", "등", "done"], ["2026-12-11", "어깨+하체", "done"], ["2026-12-12", "유산소", "done", "복귀일이지만 운동함"]];
+if(!S.past1){mergeRecords(PAST);S.past1=1}
 render();
 saveLocal();
 initSync();
